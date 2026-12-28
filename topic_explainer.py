@@ -48,8 +48,9 @@ def run():
 
         print(f"\n--- {topic} | {level} | Temp: {temp} ---")
         answer = ask(role, prompt, temperature=temp)
-        if answer:
-            print(answer)
+        if answer is None:
+            print("Session stopped. Please restart to begin a new chat.")
+            break
 
         print("\n" + "-" * 50 + "\n")
 

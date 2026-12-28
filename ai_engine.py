@@ -10,6 +10,7 @@ NUM_CTX = 4096
 NUM_PREDICT = 1024
 
 
+
 def ask(role, prompt, history=(), schema=None, temperature=0.3):
     messages = [{"role": "system", "content": role}]
     messages.extend(history)
