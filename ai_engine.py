@@ -6,6 +6,8 @@ from urllib.error import HTTPError
 
 MODEL = "qwen2.5:1.5b"
 URL = "http://127.0.0.1:11434/api/chat"
+NUM_CTX = 4096
+NUM_PREDICT = 1024
 
 
 def ask(role, prompt, history=(), schema=None, temperature=0.3):
@@ -18,8 +20,8 @@ def ask(role, prompt, history=(), schema=None, temperature=0.3):
         "stream": True,
         "messages": messages,
         "options": {
-            "num_ctx": 4096,
-            "num_predict": 1024,
+            "num_ctx": NUM_CTX,
+            "num_predict": NUM_PREDICT,
             "repeat_penalty": 1.2,
             "temperature": 0 if schema else temperature
         }
@@ -51,9 +53,16 @@ def ask(role, prompt, history=(), schema=None, temperature=0.3):
                     sys.stdout.flush()
                     full_answer.append(text)
                 if chunk.get("done"):
-                    if chunk.get("done_reason") == "length":
-                        eval_count = chunk.get("eval_count", 0)
-                        print(f"\n\n[Token limit khatm ho gayi! ({eval_count} tokens generate hue)]")
+                    prompt_tokens = chunk.get("prompt_eval_count", 0)
+                    output_tokens = chunk.get("eval_count", 0)
+                    total_tokens = prompt_tokens + output_tokens
+                    done_reason = chunk.get("done_reason")
+
+                    if total_tokens >= NUM_CTX:
+                        print("\n\n[Context window is full. Please start a new chat.]")
+                        return None
+                    elif done_reason == "length" or output_tokens >= NUM_PREDICT:
+                        print(f"\n\n[Your token limit has been reached. ({output_tokens}/{NUM_PREDICT} tokens)]")
                     break
 
         print()
