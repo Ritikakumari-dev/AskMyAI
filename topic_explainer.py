@@ -1,4 +1,24 @@
+import json
+import os
 from ai_engine import ask
+
+
+HISTORY_FILE = "chat_history.json"
+
+
+def load_history():
+    if os.path.exists(HISTORY_FILE):
+        try:
+            with open(HISTORY_FILE, "r", encoding="utf-8") as file:
+                return json.load(file)
+        except (json.JSONDecodeError, OSError):
+            return []
+    return []
+
+
+def save_history(history):
+    with open(HISTORY_FILE, "w", encoding="utf-8") as file:
+        json.dump(history, file, indent=2, ensure_ascii=False)
 
 
 def build_prompt(topic, level):
@@ -22,8 +42,10 @@ def run():
         "3": "Advanced"
     }
 
+    history = load_history()
+
     print("--- Topic Explainer ---")
-    print("Type 'exit' as the topic to quit.\n")
+    print("Type 'exit' as the topic to quit, or 'clear' to reset chat history.\n")
 
     while True:
         topic = input("Enter topic (or 'exit'): ").strip()
@@ -35,22 +57,33 @@ def run():
             print("Session ended. Goodbye!")
             break
 
+        if topic.lower() == "clear":
+            history = []
+            save_history(history)
+            print("Chat history cleared.\n")
+            continue
+
         level_choice = input("Choose level (1 Beginner, 2 Intermediate, 3 Advanced): ").strip()
         level = levels.get(level_choice, "Beginner")
 
         temp = {
-            "Beginner": 0.3,
-            "Intermediate": 0.5,
-            "Advanced": 0.7
+            "Beginner": 0.2,
+            "Intermediate": 0.3,
+            "Advanced": 0.4
         }[level]
 
         prompt = build_prompt(topic, level)
 
         print(f"\n--- {topic} | {level} | Temp: {temp} ---")
-        answer = ask(role, prompt, temperature=temp)
+        answer = ask(role, prompt, history=history, temperature=temp)
         if answer is None:
             print("Session stopped. Please restart to begin a new chat.")
             break
+
+        if answer:
+            history.append({"role": "user", "content": prompt})
+            history.append({"role": "assistant", "content": answer})
+            save_history(history)
 
         print("\n" + "-" * 50 + "\n")
 

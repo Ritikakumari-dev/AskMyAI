@@ -10,7 +10,6 @@ NUM_CTX = 4096
 NUM_PREDICT = 1024
 
 
-
 def ask(role, prompt, history=(), schema=None, temperature=0.3):
     messages = [{"role": "system", "content": role}]
     messages.extend(history)
@@ -23,7 +22,7 @@ def ask(role, prompt, history=(), schema=None, temperature=0.3):
         "options": {
             "num_ctx": NUM_CTX,
             "num_predict": NUM_PREDICT,
-            "repeat_penalty": 1.2,
+            "repeat_penalty": 1.05,
             "temperature": 0 if schema else temperature
         }
     }
