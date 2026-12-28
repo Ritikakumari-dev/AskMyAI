@@ -1,5 +1,6 @@
 import json
 import os
+from datetime import datetime
 from ai_engine import ask
 
 
@@ -19,6 +20,29 @@ def load_history():
 def save_history(history):
     with open(HISTORY_FILE, "w", encoding="utf-8") as file:
         json.dump(history, file, indent=2, ensure_ascii=False)
+
+
+def export_history(history):
+    if not history:
+        print("No chat history to export.\n")
+        return
+
+    downloads_dir = os.path.join(os.path.expanduser("~"), "Downloads")
+    if not os.path.exists(downloads_dir):
+        downloads_dir = os.getcwd()
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    file_path = os.path.join(downloads_dir, f"AskMyAI_History_{timestamp}.txt")
+
+    with open(file_path, "w", encoding="utf-8") as file:
+        file.write("AskMyAI - Chat History\n")
+        file.write("=" * 50 + "\n\n")
+        for msg in history:
+            label = "YOU" if msg.get("role") == "user" else "ASKMYAI"
+            file.write(f"{label}:\n{msg.get('content', '')}\n\n")
+            file.write("-" * 50 + "\n\n")
+
+    print(f"Chat history saved to: {file_path}\n")
 
 
 def build_prompt(topic, level):
@@ -45,7 +69,7 @@ def run():
     history = load_history()
 
     print("--- Topic Explainer ---")
-    print("Type 'exit' as the topic to quit, or 'clear' to reset chat history.\n")
+    print("Commands: 'exit' to quit | 'clear' to reset history | 'export' to download history.\n")
 
     while True:
         topic = input("Enter topic (or 'exit'): ").strip()
@@ -61,6 +85,10 @@ def run():
             history = []
             save_history(history)
             print("Chat history cleared.\n")
+            continue
+
+        if topic.lower() == "export":
+            export_history(history)
             continue
 
         level_choice = input("Choose level (1 Beginner, 2 Intermediate, 3 Advanced): ").strip()
@@ -90,3 +118,4 @@ def run():
 
 if __name__ == "__main__":
     run()
+    
