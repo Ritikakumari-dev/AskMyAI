@@ -18,7 +18,7 @@ def ask(role, prompt, history=(), schema=None, temperature=0.3):
         "stream": True,
         "messages": messages,
         "options": {
-            "num_ctx": 2048,
+            "num_ctx": 4096,
             "num_predict": 1024,
             "repeat_penalty": 1.2,
             "temperature": 0 if schema else temperature
@@ -51,6 +51,9 @@ def ask(role, prompt, history=(), schema=None, temperature=0.3):
                     sys.stdout.flush()
                     full_answer.append(text)
                 if chunk.get("done"):
+                    if chunk.get("done_reason") == "length":
+                        eval_count = chunk.get("eval_count", 0)
+                        print(f"\n\n[Token limit khatm ho gayi! ({eval_count} tokens generate hue)]")
                     break
 
         print()
