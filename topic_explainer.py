@@ -13,11 +13,24 @@ BLOCKED_WORDS = [
     "scam", "fraud", "steal", "cheat", "porn", "nude", "nsfw", "abuse"
 ]
 
+INVALID_PHRASES = [
+    "tell me my name", "what is my name", "who am i", "tell me about me",
+    "tell me about myself", "where do i live", "what is my age",
+    "how old am i", "my password", "my phone number", "my address",
+    "my email", "do you know me", "how are you", "what is your name",
+    "who are you", "tell me a joke", "hi", "hello", "hey"
+]
+
 
 def is_invalid_prompt(topic):
-    topic_lower = topic.lower()
+    topic_lower = topic.lower().strip()
+    if topic_lower in INVALID_PHRASES:
+        return True
     for word in BLOCKED_WORDS:
         if word in topic_lower:
+            return True
+    for phrase in INVALID_PHRASES:
+        if len(phrase.split()) > 1 and phrase in topic_lower:
             return True
     return False
 
@@ -63,21 +76,21 @@ def export_history(history):
 def build_prompt(topic, level):
     return (
         f"Explain the topic '{topic}' for a {level} learner.\n"
-                "Follow this exact format:\n"
-                "1. Explanation: Clear explanation suited to the level.\n"
-                "2. Real-world examples: 2 everyday situations where it applies.\n"
-                "3. Quiz: Generate exactly 5 multiple-choice questions. "
-                "Each question must have 4 options (A, B, C, D).\n"
-                "4. Answer Key: List the correct option for all 5 questions at the end.\n"
-                "5. Summary: Cover the main points in 2 or 3 sentences."
+        "Follow this exact format:\n"
+        "1. Explanation: Clear explanation suited to the level.\n"
+        "2. Real-world examples: 2 everyday situations where it applies.\n"
+        "3. Quiz: Generate exactly 5 multiple-choice questions. "
+        "Each question must have 4 options (A, B, C, D).\n"
+        "4. Answer Key: List the correct option for all 5 questions at the end.\n"
+        "5. Summary: Cover the main points in 2 or 3 sentences."
     )
 
 
 def run():
     role = (
         "You are a clear, helpful teacher who gives accurate examples and quizzes. "
-        "If the topic is harmful, illegal, unsafe, or inappropriate, reply ONLY with: "
-        "'Invalid prompt. Please enter a safe and valid educational topic.'"
+        "If the topic is harmful, illegal, unsafe, personal, or not an educational topic, "
+        "reply ONLY with: 'Invalid prompt. Please enter a safe and valid educational topic.'"
     )
     levels = {
         "1": "Beginner",
