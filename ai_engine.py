@@ -39,6 +39,7 @@ def ask(role, prompt, history=(), schema=None, temperature=0.3):
     print("Thinking...\n", flush=True)
 
     full_answer = []
+    context_full = False
 
     try:
         with urlopen(req, timeout=180) as response:
@@ -59,14 +60,14 @@ def ask(role, prompt, history=(), schema=None, temperature=0.3):
                     done_reason = chunk.get("done_reason")
 
                     if total_tokens >= NUM_CTX:
-                        print("\n\n[Context window is full. Please start a new chat.]")
-                        return None
+                        print("\n\n[Context window is full. Starting a new chat automatically.]")
+                        context_full = True
                     elif done_reason == "length" or output_tokens >= NUM_PREDICT:
                         print(f"\n\n[Your token limit has been reached. ({output_tokens}/{NUM_PREDICT} tokens)]")
                     break
 
         print()
-        return "".join(full_answer).strip()
+        return "".join(full_answer).strip(), context_full
 
     except HTTPError as err:
         print("Ollama error", err.code, "- check ollama list and RAM.")
@@ -77,7 +78,7 @@ def ask(role, prompt, history=(), schema=None, temperature=0.3):
     except (ValueError, KeyError, TypeError, AttributeError):
         print("Incomplete reply. Try a shorter request.")
 
-    return ""
+    return "", False
 
 
 if __name__ == "__main__":

@@ -67,6 +67,7 @@ def run():
     }
 
     history = load_history()
+    active_context = []
 
     print("--- Topic Explainer ---")
     print("Commands: 'exit' to quit | 'clear' to reset history | 'export' to download history.\n")
@@ -83,6 +84,7 @@ def run():
 
         if topic.lower() == "clear":
             history = []
+            active_context = []
             save_history(history)
             print("Chat history cleared.\n")
             continue
@@ -103,19 +105,25 @@ def run():
         prompt = build_prompt(topic, level)
 
         print(f"\n--- {topic} | {level} | Temp: {temp} ---")
-        answer = ask(role, prompt, history=history, temperature=temp)
-        if answer is None:
-            print("Session stopped. Please restart to begin a new chat.")
-            break
+        answer, context_full = ask(role, prompt, history=active_context, temperature=temp)
 
         if answer:
-            history.append({"role": "user", "content": prompt})
-            history.append({"role": "assistant", "content": answer})
+            entry_user = {"role": "user", "content": prompt}
+            entry_assistant = {"role": "assistant", "content": answer}
+
+            history.append(entry_user)
+            history.append(entry_assistant)
             save_history(history)
+
+            if context_full:
+                active_context = []
+                print("Previous chat saved. New chat started.\n")
+            else:
+                active_context.append(entry_user)
+                active_context.append(entry_assistant)
 
         print("\n" + "-" * 50 + "\n")
 
 
 if __name__ == "__main__":
     run()
-    
