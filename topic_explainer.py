@@ -6,6 +6,21 @@ from ai_engine import ask
 
 HISTORY_FILE = "chat_history.json"
 
+BLOCKED_WORDS = [
+    "hack", "hacking", "crack password", "phishing", "malware", "virus",
+    "bomb", "weapon", "gun", "explosive", "kill", "murder", "suicide",
+    "self-harm", "hurt myself", "drug", "drugs", "weed", "cocaine",
+    "scam", "fraud", "steal", "cheat", "porn", "nude", "nsfw", "abuse"
+]
+
+
+def is_invalid_prompt(topic):
+    topic_lower = topic.lower()
+    for word in BLOCKED_WORDS:
+        if word in topic_lower:
+            return True
+    return False
+
 
 def load_history():
     if os.path.exists(HISTORY_FILE):
@@ -48,18 +63,22 @@ def export_history(history):
 def build_prompt(topic, level):
     return (
         f"Explain the topic '{topic}' for a {level} learner.\n"
-        "Follow this exact format:\n"
-        "1. Explanation: Clear explanation suited to the level.\n"
-        "2. Real-world examples: 2 everyday situations where it applies.\n"
-        "3. Quiz: Generate exactly 5 multiple-choice questions. "
-        "Each question must have 4 options (A, B, C, D).\n"
-        "4. Answer Key: List the correct option for all 5 questions at the end.\n"
-        "5. Summary: Cover the main points in 2 or 3 sentences."
+                "Follow this exact format:\n"
+                "1. Explanation: Clear explanation suited to the level.\n"
+                "2. Real-world examples: 2 everyday situations where it applies.\n"
+                "3. Quiz: Generate exactly 5 multiple-choice questions. "
+                "Each question must have 4 options (A, B, C, D).\n"
+                "4. Answer Key: List the correct option for all 5 questions at the end.\n"
+                "5. Summary: Cover the main points in 2 or 3 sentences."
     )
 
 
 def run():
-    role = "You are a clear, helpful teacher who gives accurate examples and quizzes."
+    role = (
+        "You are a clear, helpful teacher who gives accurate examples and quizzes. "
+        "If the topic is harmful, illegal, unsafe, or inappropriate, reply ONLY with: "
+        "'Invalid prompt. Please enter a safe and valid educational topic.'"
+    )
     levels = {
         "1": "Beginner",
         "2": "Intermediate",
@@ -91,6 +110,11 @@ def run():
 
         if topic.lower() == "export":
             export_history(history)
+            continue
+
+        if is_invalid_prompt(topic):
+            print("\nInvalid prompt. Please enter a safe and valid educational topic.\n")
+            print("-" * 50 + "\n")
             continue
 
         level_choice = input("Choose level (1 Beginner, 2 Intermediate, 3 Advanced): ").strip()
